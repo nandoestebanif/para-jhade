@@ -101,9 +101,9 @@ body.quiet #sea .cr{display:none}
 <script src="textos.js"></script>
 <script>{
 const $=id=>document.getElementById(id),T=TEXTOS;
-// 60 piezas en total: cada 3 piezas se prende una vela (20 velas)
-const P=[{f:'p1',c:3,r:4},{f:'p2',c:4,r:3},{f:'p3',c:4,r:4},{f:'p4',c:4,r:5}];
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='jhade-regalo-2';
+// c = columnas, r = filas. Las 20 velas se reparten entre todas las piezas
+const P=[{f:'p1',c:3,r:4},{f:'p2',c:5,r:4},{f:'p3',c:6,r:4},{f:'p4',c:5,r:6}],TOTAL=P.reduce((a,p)=>a+p.c*p.r,0);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='jhade-regalo-3';
 let held=null,size=[0,0],loose={};
 let S={i:0,ok:[],at:'ini'},img=null,pcs=[],geo=null,busy=false,ac=null;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&P[o.i]&&Array.isArray(o.ok))S=o}catch(e){}
@@ -112,7 +112,7 @@ if(!Array.isArray(S.all))S.all=P.map((p,j)=>j<S.i?[...Array(p.c*p.r).keys()]:j==
 const full=j=>S.all[j].length===P[j].c*P[j].r;
 function goTo(j){S.i=j;S.ok=S.all[j];show(full(j)?'mem':'play')}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const lit=()=>Math.floor(S.all.reduce((a,x)=>a+x.length,0)/3);
+const lit=()=>Math.floor(S.all.reduce((a,x)=>a+x.length,0)*20/TOTAL);
 // música en bucle; pasa por un GainNode porque iPhone ignora audio.volume
 let vol=.35,gain=null,track=0,duck=0;const au=new Audio(),urls=[];
 try{const v=parseFloat(localStorage.getItem('jhade-vol'));if(v>=0&&v<=1)vol=v}catch(e){}
@@ -150,7 +150,7 @@ function shape(g,x,y,w,h,e){const s=Math.min(w,h);g.beginPath();g.moveTo(x,y);
  [[x,y,1,0,w],[x+w,y,0,1,h],[x+w,y+h,-1,0,w],[x,y+h,0,-1,h]].forEach(([X,Y,dx,dy,L],i)=>{const q=(t,n)=>[X+dx*t+dy*n*e[i],Y+dy*t-dx*n*e[i]],m=L/2;
   if(e[i]){g.lineTo(...q(m-.1*s,0));g.bezierCurveTo(...q(m-.02*s,.06*s),...q(m-.17*s,.22*s),...q(m,.22*s));g.bezierCurveTo(...q(m+.17*s,.22*s),...q(m+.02*s,.06*s),...q(m+.1*s,0))}g.lineTo(...q(L,0))});g.closePath()}
 function build(){const st=$('stage'),W=st.clientWidth,H=st.clientHeight,p=P[S.i],n=p.c*p.r,ar=img.width/img.height,wide=W>H*1.15&&W>640;if(!W)return;size=[W,H];held=null;
- const mw=wide?W*.58:W-20,mh=wide?H-28:H*(n>9?.56:.66),bw=Math.min(mw,mh*ar),bh=bw/ar,bx=wide?10:(W-bw)/2,by=10;
+ const mw=wide?W*.58:W-20,mh=wide?H-28:H*(n>24?.5:.56),bw=Math.min(mw,mh*ar),bh=bw/ar,bx=wide?10:(W-bw)/2,by=10;
  $('board').style.cssText=`left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`;
  const cw=bw/p.c,ch=bh/p.r,m=.24*Math.min(cw,ch),fw=cw+2*m,fh=ch+2*m;
  const tr=wide?{x:bx+bw+30,y:4,w:W-bx-bw-34,h:H-8}:{x:0,y:by+bh+22,w:W,h:H-by-bh-24};
